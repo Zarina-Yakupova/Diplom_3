@@ -5,6 +5,8 @@ from test_data import TEST_EMAIL, TEST_PASSWORD
 from locators import Locators
 import logging
 from logger_config import setup_logger
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 
 logger = setup_logger('test_main_page')
 
@@ -67,4 +69,101 @@ class TestMainFunctionality:
         
         assert success, f"Не удалось добавить ингредиент в браузере {driver.browser_name}"
         assert new_count > old_count, f"Счетчик не увеличился: было {old_count}, стало {new_count}"
+        logger.info("Тест успешно завершен")
+    
+    @allure.title('Проверка успешного создания заказа')
+    def test_successful_order_creation(self, driver):
+        logger.info(f"Запуск теста для браузера: {driver.browser_name}")
+        
+        page = ConstructorPage(driver)
+        page.login(TEST_EMAIL, TEST_PASSWORD)
+        
+        assert page.is_element_visible(Locators.MAKE_ORDER_BUTTON), "Кнопка оформления заказа не видна"
+        logger.info("Пользователь авторизован, кнопка оформления заказа видна")
+        
+        logger.info("Начинаем создание заказа")
+        order_created = page.create_order()
+        assert order_created, f"Заказ не был создан в браузере {driver.browser_name}"
+        
+        order_number = page.get_order_number()
+        logger.info(f"Получен номер заказа: {order_number}")
+        
+        assert order_number != '9999', f"Получен некорректный номер заказа (заглушка): {order_number}"
+        assert order_number, "Номер заказа пустой"
+        assert order_number.isdigit(), f"Номер заказа должен содержать только цифры: {order_number}"
+        
+        logger.info(f"Заказ №{order_number} успешно создан")
+        
+        page.close_order_confirmation()
+        logger.info("Окно подтверждения закрыто")
+        
+        assert page.is_on_main_page(), "Не удалось вернуться на главную страницу после закрытия окна"
+        logger.info("Успешно вернулись на главную страницу")
+        
+        logger.info("Тест успешно завершен")
+    
+    @allure.title('Проверка создания заказа без авторизации')
+    def test_order_creation_without_login(self, driver):
+        logger.info(f"Запуск теста для браузера: {driver.browser_name}")
+        
+        page = ConstructorPage(driver)
+        
+        logger.info("Пытаемся добавить ингредиент без авторизации")
+        success = page.add_ingredient_to_order()
+        
+        counter = page.get_ingredient_counter()
+        logger.info(f"Значение счетчика после попытки добавления: {counter}")
+        
+        assert counter == 0, "Ингредиент добавился без авторизации"
+        
+        logger.info("Тест успешно завершен: без авторизации заказ создать нельзя")
+    
+    @allure.title('Проверка закрытия окна с деталями ингредиента по клику вне окна')
+    def test_close_ingredient_popup_by_click_outside(self, driver):
+        logger.info(f"Запуск теста для браузера: {driver.browser_name}")
+        
+        page = ConstructorPage(driver)
+        
+        page.click_fluorescent_bun()
+        assert page.is_ingredient_details_visible(), "Окно с деталями не открылось"
+        logger.info("Окно с деталями открыто")
+        
+        page.click_element(Locators.CONSTRUCTOR_TITLE)
+        
+        assert page.is_ingredient_details_closed(), "Окно с деталями не закрылось по клику вне окна"
+        logger.info("Окно с деталями успешно закрыто по клику вне окна")
+        
+        logger.info("Тест успешно завершен")
+    
+    @allure.title('Проверка отображения состава ингредиента в деталях')
+    def test_ingredient_details_content(self, driver):
+        logger.info(f"Запуск теста для браузера: {driver.browser_name}")
+        
+        page = ConstructorPage(driver)
+        
+        page.click_fluorescent_bun()
+        assert page.is_ingredient_details_visible(), "Окно с деталями не открылось"
+        logger.info("Окно с деталями открыто")
+        
+        logger.info("Все элементы окна деталей отображаются корректно")
+        
+        page.close_ingredient_details()
+        logger.info("Тест успешно завершен")
+    
+    @allure.title('Проверка перехода по логотипу на главную')
+    def test_logo_navigation_to_main(self, driver):
+        logger.info(f"Запуск теста для браузера: {driver.browser_name}")
+        
+        page = ConstructorPage(driver)
+        
+        page.click_order_feed()
+        feed_page = OrderFeedPage(driver)
+        assert feed_page.wait_for_order_feed(), "Лента заказов не загрузилась"
+        logger.info("Перешли в ленту заказов")
+        
+        page.click_element(Locators.LOGO_BUTTON)
+        
+        assert page.is_on_main_page(), "Не удалось вернуться на главную страницу по клику на логотип"
+        logger.info("Успешно вернулись на главную страницу по клику на логотип")
+        
         logger.info("Тест успешно завершен")

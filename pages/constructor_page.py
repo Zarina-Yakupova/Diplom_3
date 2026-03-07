@@ -4,6 +4,7 @@ from locators import Locators
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.common.by import By
 from selenium.common.exceptions import TimeoutException
 
 class ConstructorPage(BasePage):
@@ -64,7 +65,6 @@ class ConstructorPage(BasePage):
         success = self._try_drag_and_drop(ingredient, basket)
         
         if success:
-
             try:
                 self.wait_for_condition(
                     lambda driver: self.get_ingredient_counter() > old_count,
@@ -82,7 +82,6 @@ class ConstructorPage(BasePage):
         return False
     
     def _try_drag_and_drop(self, ingredient, basket):
-
         try:
             if self.browser_name == 'firefox':
                 self.logger.debug("Используем JavaScript drag and drop для Firefox")
@@ -100,7 +99,7 @@ class ConstructorPage(BasePage):
     def get_ingredient_counter(self):
         try:
             counters = self.find_elements(
-                Locators.FLUORESCENT_BUN_COUNTER, 
+                (By.XPATH, "//p[contains(@class, 'counter_counter__num')]"), 
                 timeout=3
             )
             
@@ -108,6 +107,14 @@ class ConstructorPage(BasePage):
                 text = counter.text.strip()
                 if text and text.isdigit():
                     return int(text)
+            
+            try:
+                bun_counter = self.find_element(Locators.FLUORESCENT_BUN_COUNTER, timeout=2)
+                text = bun_counter.text.strip()
+                if text and text.isdigit():
+                    return int(text)
+            except:
+                pass
             
             return 0
         except TimeoutException:
@@ -130,9 +137,10 @@ class ConstructorPage(BasePage):
             
             self.wait_for_element(Locators.MAKE_ORDER_BUTTON)
             self.logger.info("Успешный вход в систему")
+            return True
         except Exception as e:
             self.logger.error(f"Ошибка при входе: {e}")
-            raise
+            return False
     
     @allure.step("Создать заказ")
     def create_order(self):
@@ -142,14 +150,20 @@ class ConstructorPage(BasePage):
                 self.logger.error("Не удалось добавить ингредиент")
                 return False
             
+            self.logger.debug("Ингредиент добавлен, нажимаем кнопку оформления заказа")
             self.click_element(Locators.MAKE_ORDER_BUTTON)
             
             try:
                 self.wait_for_element(Locators.ORDER_ID_IN_POPUP, timeout=20)
                 self.logger.info("Окно заказа появилось")
+                
+                order_number = self.get_order_number()
+                if order_number == '9999' or not order_number:
+                    self.logger.warning(f"Получен некорректный номер заказа: {order_number}")
+                
                 return True
             except TimeoutException:
-                self.logger.error("Окно заказа не появилось")
+                self.logger.error("Окно заказа не появилось в течение 20 секунд")
                 return False
                 
         except Exception as e:
@@ -182,8 +196,8 @@ class ConstructorPage(BasePage):
                 order_number = self.get_text(Locators.ORDER_ID_IN_POPUP).strip('#')
                 self.logger.info(f"Получен номер заказа: {order_number}")
                 return order_number
-            except:
-                self.logger.error("Не удалось получить номер заказа")
+            except Exception as e:
+                self.logger.error(f"Не удалось получить номер заказа: {e}")
                 return "0"
     
     @allure.step("Закрыть окно подтверждения заказа")
@@ -192,11 +206,40 @@ class ConstructorPage(BasePage):
         try:
             self.click_element(Locators.POPUP_CLOSE_BUTTON)
             self.wait_for_element_to_disappear(Locators.ORDER_ID_IN_POPUP, timeout=10)
+            self.logger.debug("Окно подтверждения закрыто")
+            return True
         except TimeoutException:
-            self.logger.warning("Не удалось закрыть окно подтверждения")
+            self.logger.warning("Не удалось закрыть окно подтверждения за 10 секунд")
+            return False
     
     @allure.step("Проверить, что мы на главной")
     def is_on_main_page(self):
         result = self.is_element_visible(Locators.CONSTRUCTOR_TITLE, timeout=5)
         self.logger.debug(f"На главной странице: {result}")
         return result
+    
+    @allure.step("Проверить наличие кнопки оформления заказа")
+    def is_order_button_visible(self):
+        result = self.is_element_visible(Locators.MAKE_ORDER_BUTTON, timeout=5)
+        self.logger.debug(f"Кнопка оформления заказа видима: {result}")
+        return result
+    
+    @allure.step("Проверить, что пользователь авторизован")
+    def is_user_authenticated(self):
+        result = self.is_element_visible(Locators.MAKE_ORDER_BUTTON, timeout=5)
+        self.logger.debug(f"Пользователь авторизован: {result}")
+        return result
+    
+    @allure.step("Выйти из аккаунта")
+    def logout(self):
+        self.logger.info("Выход из аккаунта")
+        try:
+            self.click_element(Locators.PERSONAL_ACCOUNT_BUTTON)
+            self.wait_for_element(Locators.EXIT_BUTTON_PERSONAL_ACCOUNT)
+            self.click_element(Locators.EXIT_BUTTON_PERSONAL_ACCOUNT)
+            self.wait_for_element(Locators.ENTER_BUTTON_MAIN)
+            self.logger.info("Успешный выход из аккаунта")
+            return True
+        except Exception as e:
+            self.logger.error(f"Ошибка при выходе из аккаунта: {e}")
+            return False

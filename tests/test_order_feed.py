@@ -3,7 +3,6 @@ from pages.constructor_page import ConstructorPage
 from pages.order_feed_page import OrderFeedPage
 from test_data import TEST_EMAIL, TEST_PASSWORD
 from locators import Locators
-import pytest
 import logging
 from logger_config import setup_logger
 from selenium.webdriver.support.ui import WebDriverWait
@@ -28,14 +27,14 @@ class TestOrderFeed:
         
         main_page.click_constructor()
         
-        if not main_page.create_order():
-            if driver.browser_name == 'firefox':
-                pytest.skip("Заказ не создан в Firefox")
-            else:
-                pytest.fail("Заказ не создан в Chrome")
+        order_created = main_page.create_order()
+        assert order_created, f"Не удалось создать заказ в браузере {driver.browser_name}"
         
         order_number = main_page.get_order_number()
         logger.info(f"Создан заказ №{order_number}")
+        
+        assert order_number != '9999', f"Получен некорректный номер заказа: {order_number}"
+        assert order_number, "Номер заказа пустой"
         
         main_page.close_order_confirmation()
         
@@ -50,10 +49,10 @@ class TestOrderFeed:
             new_total = feed_page.get_total_orders_count()
             logger.info(f"Новое значение счетчика 'За всё время': {new_total}")
             assert new_total > old_total, f"Счетчик не увеличился: было {old_total}, стало {new_total}"
-        except:
+        except Exception as e:
             new_total = feed_page.get_total_orders_count()
             logger.error(f"Счетчик не увеличился за 10 секунд: было {old_total}, стало {new_total}")
-            assert False, f"Счетчик не увеличился: было {old_total}, стало {new_total}"
+            assert False, f"Счетчик не увеличился после создания заказа: было {old_total}, стало {new_total}"
         
         logger.info("Тест успешно завершен")
     
@@ -72,14 +71,14 @@ class TestOrderFeed:
         
         main_page.click_constructor()
         
-        if not main_page.create_order():
-            if driver.browser_name == 'firefox':
-                pytest.skip("Заказ не создан в Firefox")
-            else:
-                pytest.fail("Заказ не создан в Chrome")
+        order_created = main_page.create_order()
+        assert order_created, f"Не удалось создать заказ в браузере {driver.browser_name}"
         
         order_number = main_page.get_order_number()
         logger.info(f"Создан заказ №{order_number}")
+        
+        assert order_number != '9999', f"Получен некорректный номер заказа: {order_number}"
+        assert order_number, "Номер заказа пустой"
         
         main_page.close_order_confirmation()
         
@@ -94,10 +93,10 @@ class TestOrderFeed:
             new_today = feed_page.get_today_orders_count()
             logger.info(f"Новое значение счетчика 'За сегодня': {new_today}")
             assert new_today > old_today, f"Счетчик не увеличился: было {old_today}, стало {new_today}"
-        except:
+        except Exception as e:
             new_today = feed_page.get_today_orders_count()
             logger.error(f"Счетчик не увеличился за 10 секунд: было {old_today}, стало {new_today}")
-            assert False, f"Счетчик не увеличился: было {old_today}, стало {new_today}"
+            assert False, f"Счетчик не увеличился после создания заказа: было {old_today}, стало {new_today}"
         
         logger.info("Тест успешно завершен")
     
@@ -108,21 +107,21 @@ class TestOrderFeed:
         main_page = ConstructorPage(driver)
         main_page.login(TEST_EMAIL, TEST_PASSWORD)
         
-        if not main_page.create_order():
-            if driver.browser_name == 'firefox':
-                pytest.skip("Заказ не создан в Firefox")
-            else:
-                pytest.fail("Заказ не создан в Chrome")
+        order_created = main_page.create_order()
+        assert order_created, f"Не удалось создать заказ в браузере {driver.browser_name}"
         
         order_number = main_page.get_order_number()
         logger.info(f"Создан заказ №{order_number}")
+        
+        assert order_number != '9999', f"Получен некорректный номер заказа: {order_number}"
+        assert order_number, "Номер заказа пустой"
         
         main_page.close_order_confirmation()
         
         main_page.click_order_feed()
         feed_page = OrderFeedPage(driver)
         
-        assert feed_page.is_order_in_work(order_number), \
-            f"Заказ №{order_number} не появился в разделе 'В работе'"
+        is_in_work = feed_page.is_order_in_work(order_number)
+        assert is_in_work, f"Заказ №{order_number} не появился в разделе 'В работе'"
         
         logger.info("Тест успешно завершен")
