@@ -4,9 +4,7 @@ from locators import Locators
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.common.by import By
 from selenium.common.exceptions import TimeoutException
-import logging
 
 class ConstructorPage(BasePage):
     
@@ -66,6 +64,7 @@ class ConstructorPage(BasePage):
         success = self._try_drag_and_drop(ingredient, basket)
         
         if success:
+
             try:
                 self.wait_for_condition(
                     lambda driver: self.get_ingredient_counter() > old_count,
@@ -83,6 +82,7 @@ class ConstructorPage(BasePage):
         return False
     
     def _try_drag_and_drop(self, ingredient, basket):
+
         try:
             if self.browser_name == 'firefox':
                 self.logger.debug("Используем JavaScript drag and drop для Firefox")
@@ -100,7 +100,7 @@ class ConstructorPage(BasePage):
     def get_ingredient_counter(self):
         try:
             counters = self.find_elements(
-                (By.XPATH, "//p[contains(@class, 'counter_counter__num')]"), 
+                Locators.FLUORESCENT_BUN_COUNTER, 
                 timeout=3
             )
             

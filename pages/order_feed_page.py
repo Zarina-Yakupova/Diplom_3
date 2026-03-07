@@ -3,7 +3,6 @@ from pages.base_page import BasePage
 from locators import Locators
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.common.by import By
 from selenium.common.exceptions import TimeoutException
 
 class OrderFeedPage(BasePage):
@@ -48,7 +47,7 @@ class OrderFeedPage(BasePage):
         
         try:
             in_work_section = self.find_element(
-                (By.XPATH, "//p[text()='В работе:']/following-sibling::ul"), 
+                Locators.ORDERS_IN_PROGRESS_SECTION, 
                 timeout=10
             )
             self.logger.debug("Раздел 'В работе' найден")
@@ -58,7 +57,7 @@ class OrderFeedPage(BasePage):
         
         try:
             def order_appeared(driver):
-                orders = in_work_section.find_elements(By.TAG_NAME, "li")
+                orders = in_work_section.find_elements(*Locators.ORDER_IN_PROGRESS_ITEM)
                 self.logger.debug(f"Найдено заказов в работе: {len(orders)}")
                 
                 for order in orders:
