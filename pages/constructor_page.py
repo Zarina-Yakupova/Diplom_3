@@ -6,6 +6,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.by import By
 from selenium.common.exceptions import TimeoutException
+import time
 
 class ConstructorPage(BasePage):
     
@@ -57,12 +58,7 @@ class ConstructorPage(BasePage):
         old_count = self.get_ingredient_counter()
         self.logger.debug(f"Начальный счетчик: {old_count}")
         
-        ingredient = self.find_element(Locators.FLUORESCENT_BUN)
-        basket = self.find_element(Locators.BURGER_BASKET)
-        
-        self.scroll_to_element(ingredient)
-        
-        success = self._try_drag_and_drop(ingredient, basket)
+        success = self._try_drag_and_drop()
         
         if success:
             try:
@@ -81,16 +77,72 @@ class ConstructorPage(BasePage):
         self.logger.error("Не удалось добавить ингредиент")
         return False
     
-    def _try_drag_and_drop(self, ingredient, basket):
+    def _try_drag_and_drop(self):
         try:
             if self.browser_name == 'firefox':
-                self.logger.debug("Используем JavaScript drag and drop для Firefox")
-                return self.drag_and_drop_js(ingredient, basket)
+                self.logger.debug("Firefox: пробуем несколько методов")
+                
+                try:
+                    self.logger.debug("Метод 1: DragEvent")
+                    success = self.drag_and_drop_with_events(
+                        Locators.FLUORESCENT_BUN, 
+                        Locators.BURGER_BASKET
+                    )
+                    if success:
+                        time.sleep(1)
+                        if self.get_ingredient_counter() > 0:
+                            self.logger.info("DragEvent сработал успешно")
+                            return True
+                except Exception as e:
+                    self.logger.debug(f"DragEvent не сработал: {e}")
+                
+                try:
+                    self.logger.debug("Метод 2: Старый JS drag and drop")
+                    ingredient = self.find_element(Locators.FLUORESCENT_BUN)
+                    basket = self.find_element(Locators.BURGER_BASKET)
+                    success = self.drag_and_drop_js(ingredient, basket)
+                    if success:
+                        time.sleep(1)
+                        if self.get_ingredient_counter() > 0:
+                            self.logger.info("Старый JS сработал успешно")
+                            return True
+                except Exception as e:
+                    self.logger.debug(f"Старый JS не сработал: {e}")
+                
+                try:
+                    self.logger.debug("Метод 3: Двойной клик")
+                    ingredient = self.find_element(Locators.FLUORESCENT_BUN)
+                    actions = ActionChains(self.driver)
+                    actions.double_click(ingredient).perform()
+                    time.sleep(1)
+                    if self.get_ingredient_counter() > 0:
+                        self.logger.info("Двойной клик сработал успешно")
+                        return True
+                except Exception as e:
+                    self.logger.debug(f"Двойной клик не сработал: {e}")
+                
+                try:
+                    self.logger.debug("Метод 4: Простой клик")
+                    ingredient = self.find_element(Locators.FLUORESCENT_BUN)
+                    ingredient.click()
+                    time.sleep(1)
+                    if self.get_ingredient_counter() > 0:
+                        self.logger.info("Простой клик сработал успешно")
+                        return True
+                except Exception as e:
+                    self.logger.debug(f"Простой клик не сработал: {e}")
+                
+                self.logger.error("Все методы Firefox не сработали")
+                return False
+                
             else:
-                self.logger.debug("Используем ActionChains drag and drop для Chrome")
+                self.logger.debug("Chrome: используем ActionChains")
+                ingredient = self.find_element(Locators.FLUORESCENT_BUN)
+                basket = self.find_element(Locators.BURGER_BASKET)
                 actions = ActionChains(self.driver)
                 actions.drag_and_drop(ingredient, basket).perform()
                 return True
+                
         except Exception as e:
             self.logger.error(f"Ошибка при перетаскивании: {e}")
             return False

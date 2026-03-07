@@ -45,9 +45,9 @@ class BasePage:
         self.logger.debug("Скролл к элементу")
         self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
 
-    @allure.step("Перетаскивание элемента через JavaScript")
+    @allure.step("Перетаскивание элемента через JavaScript (старый метод)")
     def drag_and_drop_js(self, source_element, target_element):
-        self.logger.info("Перетаскивание элемента через JavaScript")
+        self.logger.info("Перетаскивание элемента через JavaScript (старый метод)")
         script = """
         function createEvent(type, options) {
             var event = new MouseEvent(type, {
@@ -81,6 +81,72 @@ class BasePage:
         self.driver.execute_script(script, source_element, target_element)
         self.logger.info("Перетаскивание выполнено")
         return True
+
+    @allure.step("Перетаскивание элемента с помощью DragEvent API")
+    def drag_and_drop_with_events(self, source_locator, target_locator):
+
+        self.logger.info(f"Перетаскивание элемента {source_locator} в {target_locator} через DragEvent")
+        
+        source_element = self.find_element(source_locator)
+        target_element = self.find_element(target_locator)
+        
+        self.scroll_to_element(source_element)
+        
+        script = """
+            var source = arguments[0];
+            var target = arguments[1];
+
+            // Создаем DataTransfer объект
+            var dataTransfer = new DataTransfer();
+            
+            // dragstart
+            var dragStartEvent = new DragEvent('dragstart', {
+                bubbles: true,
+                cancelable: true,
+                dataTransfer: dataTransfer
+            });
+            source.dispatchEvent(dragStartEvent);
+
+            // dragenter
+            var dragEnterEvent = new DragEvent('dragenter', {
+                bubbles: true,
+                cancelable: true,
+                dataTransfer: dataTransfer
+            });
+            target.dispatchEvent(dragEnterEvent);
+
+            // dragover
+            var dragOverEvent = new DragEvent('dragover', {
+                bubbles: true,
+                cancelable: true,
+                dataTransfer: dataTransfer
+            });
+            target.dispatchEvent(dragOverEvent);
+
+            // drop
+            var dropEvent = new DragEvent('drop', {
+                bubbles: true,
+                cancelable: true,
+                dataTransfer: dataTransfer
+            });
+            target.dispatchEvent(dropEvent);
+
+            // dragend
+            var dragEndEvent = new DragEvent('dragend', {
+                bubbles: true,
+                cancelable: true,
+                dataTransfer: dataTransfer
+            });
+            source.dispatchEvent(dragEndEvent);
+        """
+        
+        try:
+            self.driver.execute_script(script, source_element, target_element)
+            self.logger.info("Перетаскивание через DragEvent выполнено успешно")
+            return True
+        except Exception as e:
+            self.logger.error(f"Ошибка при перетаскивании через DragEvent: {e}")
+            return False
 
     @allure.step("Ожидание условия")
     def wait_for_condition(self, condition, timeout=10, message="Условие не выполнено"):

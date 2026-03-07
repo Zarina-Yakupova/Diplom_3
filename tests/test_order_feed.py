@@ -5,6 +5,8 @@ from test_data import TEST_EMAIL, TEST_PASSWORD
 from locators import Locators
 import logging
 from logger_config import setup_logger
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 
 logger = setup_logger('test_order_feed')
 
@@ -34,7 +36,6 @@ class TestOrderFeed:
         assert order_number.isdigit(), f"Номер заказа должен содержать только цифры: {order_number}"
         
         main_page.close_order_confirmation()
-        
         main_page.click_order_feed()
         
         counter_increased = feed_page.wait_for_total_orders_to_increase(old_total, timeout=15)
@@ -66,7 +67,6 @@ class TestOrderFeed:
         assert order_number.isdigit(), f"Номер заказа должен содержать только цифры: {order_number}"
         
         main_page.close_order_confirmation()
-        
         main_page.click_order_feed()
         
         counter_increased = feed_page.wait_for_today_orders_to_increase(old_today, timeout=15)
@@ -92,12 +92,11 @@ class TestOrderFeed:
         assert order_number.isdigit(), f"Номер заказа должен содержать только цифры: {order_number}"
         
         main_page.close_order_confirmation()
-        
         main_page.click_order_feed()
         feed_page = OrderFeedPage(driver)
         
         is_in_work = feed_page.is_order_in_work(order_number, timeout=20)
-        assert is_in_work, f"Заказ №{order_number} не появился в разделе 'В работе' после {20} секунд ожидания"
+        assert is_in_work, f"Заказ №{order_number} не появился в разделе 'В работе' после 20 секунд ожидания"
         
         logger.info("Тест успешно завершен")
     
@@ -115,11 +114,15 @@ class TestOrderFeed:
         logger.info(f"Создан заказ №{order_number}")
         
         assert order_number != '9999', f"Получен некорректный номер заказа (заглушка): {order_number}"
+        assert order_number, "Номер заказа пустой"
+        assert order_number.isdigit(), f"Номер заказа должен содержать только цифры: {order_number}"
         
         main_page.close_order_confirmation()
-        
         main_page.click_order_feed()
         feed_page = OrderFeedPage(driver)
+        
+        is_in_feed = feed_page.is_order_in_feed(order_number, timeout=20)
+        assert is_in_feed, f"Заказ №{order_number} не появился в ленте заказов"
         
         logger.info("Тест успешно завершен")
     
@@ -145,7 +148,6 @@ class TestOrderFeed:
         logger.info(f"Создан заказ №{order_number}")
         
         main_page.close_order_confirmation()
-        
         main_page.click_order_feed()
         
         total_increased = feed_page.wait_for_total_orders_to_increase(old_total, timeout=15)
