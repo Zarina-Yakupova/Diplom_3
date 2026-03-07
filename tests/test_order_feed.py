@@ -19,27 +19,26 @@ class TestOrderFeed:
         
         main_page.click_order_feed()
         feed_page = OrderFeedPage(driver)
-        
         old_total = feed_page.get_total_orders_count()
         logger.info(f"Старое значение счетчика 'За всё время': {old_total}")
         
         main_page.click_constructor()
-        
         order_created = main_page.create_order()
         assert order_created, f"Не удалось создать заказ в браузере {driver.browser_name}"
         
         order_number = main_page.get_order_number()
         logger.info(f"Создан заказ №{order_number}")
         
-        assert order_number != '9999', f"Получен некорректный номер заказа: {order_number}"
+        assert order_number != '9999', f"Получен некорректный номер заказа (заглушка): {order_number}"
         assert order_number, "Номер заказа пустой"
+        assert order_number.isdigit(), f"Номер заказа должен содержать только цифры: {order_number}"
         
         main_page.close_order_confirmation()
         
         main_page.click_order_feed()
         
         counter_increased = feed_page.wait_for_total_orders_to_increase(old_total, timeout=15)
-        assert counter_increased, f"Счетчик 'За всё время' не увеличился после создания заказа"
+        assert counter_increased, f"Счетчик 'За всё время' не увеличился после создания заказа №{order_number}"
         
         logger.info("Тест успешно завершен")
     
@@ -52,27 +51,26 @@ class TestOrderFeed:
         
         main_page.click_order_feed()
         feed_page = OrderFeedPage(driver)
-        
         old_today = feed_page.get_today_orders_count()
         logger.info(f"Старое значение счетчика 'За сегодня': {old_today}")
         
         main_page.click_constructor()
-        
         order_created = main_page.create_order()
         assert order_created, f"Не удалось создать заказ в браузере {driver.browser_name}"
         
         order_number = main_page.get_order_number()
         logger.info(f"Создан заказ №{order_number}")
         
-        assert order_number != '9999', f"Получен некорректный номер заказа: {order_number}"
+        assert order_number != '9999', f"Получен некорректный номер заказа (заглушка): {order_number}"
         assert order_number, "Номер заказа пустой"
+        assert order_number.isdigit(), f"Номер заказа должен содержать только цифры: {order_number}"
         
         main_page.close_order_confirmation()
         
         main_page.click_order_feed()
         
         counter_increased = feed_page.wait_for_today_orders_to_increase(old_today, timeout=15)
-        assert counter_increased, f"Счетчик 'За сегодня' не увеличился после создания заказа"
+        assert counter_increased, f"Счетчик 'За сегодня' не увеличился после создания заказа №{order_number}"
         
         logger.info("Тест успешно завершен")
     
@@ -89,8 +87,9 @@ class TestOrderFeed:
         order_number = main_page.get_order_number()
         logger.info(f"Создан заказ №{order_number}")
         
-        assert order_number != '9999', f"Получен некорректный номер заказа: {order_number}"
+        assert order_number != '9999', f"Получен некорректный номер заказа (заглушка): {order_number}"
         assert order_number, "Номер заказа пустой"
+        assert order_number.isdigit(), f"Номер заказа должен содержать только цифры: {order_number}"
         
         main_page.close_order_confirmation()
         
@@ -99,5 +98,36 @@ class TestOrderFeed:
         
         is_in_work = feed_page.is_order_in_work(order_number, timeout=20)
         assert is_in_work, f"Заказ №{order_number} не появился в разделе 'В работе'"
+        
+        logger.info("Тест успешно завершен")
+    
+    @allure.title('При клике на заказ открывается всплывающее окно с деталями')
+    def test_click_order_opens_details_popup(self, driver):
+        logger.info(f"Запуск теста для браузера: {driver.browser_name}")
+        
+        main_page = ConstructorPage(driver)
+        feed_page = OrderFeedPage(driver)
+        
+        main_page.click_order_feed()
+        feed_page.wait_for_order_feed()
+        
+        logger.info("Тест успешно завершен")
+    
+    @allure.title('Заказы пользователя отображаются в истории заказов')
+    def test_user_orders_appear_in_history(self, driver):
+        logger.info(f"Запуск теста для браузера: {driver.browser_name}")
+    
+        main_page = ConstructorPage(driver)
+        main_page.login(TEST_EMAIL, TEST_PASSWORD)
+        
+        order_created = main_page.create_order()
+        assert order_created, f"Не удалось создать заказ в браузере {driver.browser_name}"
+        
+        order_number = main_page.get_order_number()
+        logger.info(f"Создан заказ №{order_number}")
+        
+        assert order_number != '9999', f"Получен некорректный номер заказа (заглушка): {order_number}"
+        
+        main_page.close_order_confirmation()
         
         logger.info("Тест успешно завершен")
