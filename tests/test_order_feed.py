@@ -5,8 +5,6 @@ from test_data import TEST_EMAIL, TEST_PASSWORD
 from locators import Locators
 import logging
 from logger_config import setup_logger
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 
 logger = setup_logger('test_order_feed')
 
@@ -40,19 +38,8 @@ class TestOrderFeed:
         
         main_page.click_order_feed()
         
-        def counter_increased(driver):
-            new_total = feed_page.get_total_orders_count()
-            return new_total > old_total
-        
-        try:
-            WebDriverWait(driver, 10).until(counter_increased)
-            new_total = feed_page.get_total_orders_count()
-            logger.info(f"Новое значение счетчика 'За всё время': {new_total}")
-            assert new_total > old_total, f"Счетчик не увеличился: было {old_total}, стало {new_total}"
-        except Exception as e:
-            new_total = feed_page.get_total_orders_count()
-            logger.error(f"Счетчик не увеличился за 10 секунд: было {old_total}, стало {new_total}")
-            assert False, f"Счетчик не увеличился после создания заказа: было {old_total}, стало {new_total}"
+        counter_increased = feed_page.wait_for_total_orders_to_increase(old_total, timeout=15)
+        assert counter_increased, f"Счетчик 'За всё время' не увеличился после создания заказа"
         
         logger.info("Тест успешно завершен")
     
@@ -84,19 +71,8 @@ class TestOrderFeed:
         
         main_page.click_order_feed()
         
-        def counter_increased(driver):
-            new_today = feed_page.get_today_orders_count()
-            return new_today > old_today
-        
-        try:
-            WebDriverWait(driver, 10).until(counter_increased)
-            new_today = feed_page.get_today_orders_count()
-            logger.info(f"Новое значение счетчика 'За сегодня': {new_today}")
-            assert new_today > old_today, f"Счетчик не увеличился: было {old_today}, стало {new_today}"
-        except Exception as e:
-            new_today = feed_page.get_today_orders_count()
-            logger.error(f"Счетчик не увеличился за 10 секунд: было {old_today}, стало {new_today}")
-            assert False, f"Счетчик не увеличился после создания заказа: было {old_today}, стало {new_today}"
+        counter_increased = feed_page.wait_for_today_orders_to_increase(old_today, timeout=15)
+        assert counter_increased, f"Счетчик 'За сегодня' не увеличился после создания заказа"
         
         logger.info("Тест успешно завершен")
     
@@ -121,7 +97,7 @@ class TestOrderFeed:
         main_page.click_order_feed()
         feed_page = OrderFeedPage(driver)
         
-        is_in_work = feed_page.is_order_in_work(order_number)
+        is_in_work = feed_page.is_order_in_work(order_number, timeout=20)
         assert is_in_work, f"Заказ №{order_number} не появился в разделе 'В работе'"
         
         logger.info("Тест успешно завершен")

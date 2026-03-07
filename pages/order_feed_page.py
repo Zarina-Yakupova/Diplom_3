@@ -38,8 +38,49 @@ class OrderFeedPage(BasePage):
             self.logger.error(f"Ошибка при получении счетчика 'Выполнено за сегодня': {e}")
             return 0
     
+    @allure.step("Ожидать увеличения счетчика 'Выполнено за всё время'")
+    def wait_for_total_orders_to_increase(self, old_value, timeout=30):
+        
+        self.logger.info(f"Ожидание увеличения счетчика 'За всё время' с {old_value}")
+        
+        def counter_increased(driver):
+            current_value = self.get_total_orders_count()
+            self.logger.debug(f"Текущее значение счетчика: {current_value}")
+            return current_value > old_value
+        
+        try:
+            WebDriverWait(self.driver, timeout).until(counter_increased)
+            new_value = self.get_total_orders_count()
+            self.logger.info(f"Счетчик увеличился: {old_value} -> {new_value}")
+            return True
+        except TimeoutException:
+            current_value = self.get_total_orders_count()
+            self.logger.error(f"Счетчик не увеличился за {timeout}秒. Было: {old_value}, стало: {current_value}")
+            return False
+    
+    @allure.step("Ожидать увеличения счетчика 'Выполнено за сегодня'")
+    def wait_for_today_orders_to_increase(self, old_value, timeout=30):
+       
+        self.logger.info(f"Ожидание увеличения счетчика 'За сегодня' с {old_value}")
+        
+        def counter_increased(driver):
+            current_value = self.get_today_orders_count()
+            self.logger.debug(f"Текущее значение счетчика: {current_value}")
+            return current_value > old_value
+        
+        try:
+            WebDriverWait(self.driver, timeout).until(counter_increased)
+            new_value = self.get_today_orders_count()
+            self.logger.info(f"Счетчик увеличился: {old_value} -> {new_value}")
+            return True
+        except TimeoutException:
+            current_value = self.get_today_orders_count()
+            self.logger.error(f"Счетчик не увеличился за {timeout}秒. Было: {old_value}, стало: {current_value}")
+            return False
+    
     @allure.step("Проверить, что номер заказа появился в разделе 'В работе'")
-    def is_order_in_work(self, order_number):
+    def is_order_in_work(self, order_number, timeout=30):
+        
         self.logger.info(f"Поиск заказа №{order_number} в разделе 'В работе'")
         
         order_number_str = str(order_number).lstrip('0')
@@ -69,11 +110,11 @@ class OrderFeedPage(BasePage):
                         return True
                 return False
             
-            WebDriverWait(self.driver, 20).until(order_appeared)
+            WebDriverWait(self.driver, timeout).until(order_appeared)
             return True
             
         except TimeoutException:
-            self.logger.error(f"Заказ №{order_number} не найден после 20 секунд ожидания")
+            self.logger.error(f"Заказ №{order_number} не найден после {timeout} секунд ожидания")
             return False
     
     @allure.step("Обновить страницу")
