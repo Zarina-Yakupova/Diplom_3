@@ -1,6 +1,8 @@
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import TimeoutException, ElementClickInterceptedException
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
 import allure
 import logging
 from logger_config import setup_logger
@@ -44,6 +46,12 @@ class BasePage:
     def scroll_to_element(self, element):
         self.logger.debug("Скролл к элементу")
         self.driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+
+    @allure.step("Нажать клавишу ESC")
+    def press_esc(self):
+        self.logger.info("Нажатие клавиши ESC")
+        body = self.driver.find_element(By.TAG_NAME, "body")
+        body.send_keys(Keys.ESCAPE)
 
     @allure.step("Перетаскивание элемента через JavaScript (старый метод)")
     def drag_and_drop_js(self, source_element, target_element):

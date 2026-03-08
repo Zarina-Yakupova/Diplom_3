@@ -5,8 +5,6 @@ from test_data import TEST_EMAIL, TEST_PASSWORD
 from locators import Locators
 import logging
 from logger_config import setup_logger
-from selenium.webdriver.common.by import By
-from selenium.webdriver.common.keys import Keys
 from selenium.common.exceptions import TimeoutException
 
 logger = setup_logger('test_main_page')
@@ -144,8 +142,7 @@ class TestMainFunctionality:
         assert page.is_ingredient_details_visible(), "Окно с деталями не открылось"
         logger.info("Окно с деталями открыто")
         
-        from selenium.webdriver.common.keys import Keys
-        page.driver.find_element(By.TAG_NAME, "body").send_keys(Keys.ESCAPE)
+        page.press_esc()
         
         assert page.wait_for_element_to_disappear(Locators.INGREDIENT_DETAILS_TITLE, timeout=5), \
             "Окно с деталями не закрылось"

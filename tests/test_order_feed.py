@@ -5,8 +5,6 @@ from test_data import TEST_EMAIL, TEST_PASSWORD
 from locators import Locators
 import logging
 from logger_config import setup_logger
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 
 logger = setup_logger('test_order_feed')
 
