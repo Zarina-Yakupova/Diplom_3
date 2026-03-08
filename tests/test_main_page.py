@@ -116,46 +116,23 @@ class TestMainFunctionality:
         current_url = page.get_current_url()
         logger.info(f"URL до клика: {current_url}")
         
-        if not page.is_element_visible(Locators.MAKE_ORDER_BUTTON, timeout=3):
-            logger.warning("Кнопка оформления заказа не видна, но это может быть нормой для Firefox")
-            is_order_visible = page.is_element_visible(Locators.ORDER_ID_IN_POPUP, timeout=3)
-            assert not is_order_visible, "Окно заказа появилось без клика!"
-            logger.info("✅ Кнопка не видна, но окно заказа не появилось - тест пройден")
-            return
-        
-        logger.info("Кликаем на кнопку оформления заказа")
-        page.click_js(Locators.MAKE_ORDER_BUTTON)
-        
-        self._verify_order_not_created(page, current_url)
-        
-        logger.info("Тест успешно завершен: без авторизации нельзя оформить заказ")
-    
-    def _verify_order_not_created(self, page, original_url):
-        """
-        Универсальная проверка, что заказ не создался без авторизации.
-        Использует только методы BasePage.
-        """
-        logger.info("=== ПРОВЕРКА: ЗАКАЗ НЕ СОЗДАН ===")
+        if page.is_element_visible(Locators.MAKE_ORDER_BUTTON, timeout=3):
+            logger.info("Кликаем на кнопку оформления заказа")
+            page.click_js(Locators.MAKE_ORDER_BUTTON)
         
         is_order_visible = page.is_element_visible(Locators.ORDER_ID_IN_POPUP, timeout=3)
         assert not is_order_visible, "❌ Окно заказа появилось! Заказ создан без авторизации."
         
         is_login_form = page.is_element_visible(Locators.EMAIL_INPUT, timeout=2)
         new_url = page.get_current_url()
-        url_changed = (new_url != original_url)
-        
-        logger.info(f"Форма входа видима: {is_login_form}")
-        logger.info(f"URL изменился: {url_changed}")
+        url_changed = (new_url != current_url)
         
         if url_changed:
-            logger.info(f"Новый URL: {new_url}")
-            if 'login' in new_url.lower():
-                logger.info("✓ Редирект на страницу входа")
-        
+            logger.info(f"URL изменился на: {new_url}")
         if is_login_form:
-            logger.info("✓ Появилась форма авторизации")
+            logger.info("Появилась форма авторизации")
         
-        logger.info("✅ Проверка пройдена: заказ не создан")
+        logger.info("✅ Тест пройден: без авторизации заказ не создается")
     
     @allure.title('Проверка закрытия окна с деталями ингредиента по клику на оверлей')
     def test_close_ingredient_popup_by_click_overlay(self, driver):
