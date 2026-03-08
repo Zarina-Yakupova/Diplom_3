@@ -4,7 +4,6 @@ from locators import Locators
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.common.by import By
 from selenium.common.exceptions import TimeoutException
 
 class ConstructorPage(BasePage):
@@ -183,10 +182,7 @@ class ConstructorPage(BasePage):
     @allure.step("Получить счетчик ингредиента")
     def get_ingredient_counter(self):
         try:
-            counters = self.find_elements(
-                (By.XPATH, "//p[contains(@class, 'counter_counter__num')]"), 
-                timeout=3
-            )
+            counters = self.find_elements(Locators.INGREDIENT_COUNTER, timeout=3)
             
             for counter in counters:
                 text = counter.text.strip()

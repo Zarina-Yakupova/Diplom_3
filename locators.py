@@ -10,6 +10,7 @@ class Locators:
     # Кнопки на главной
     ENTER_BUTTON_MAIN = (By.XPATH, ".//button[text()='Войти в аккаунт']")
     MAKE_ORDER_BUTTON = (By.XPATH, "//button[text()='Оформить заказ']")
+    ORDER_BUTTON_BY_TEXT = (By.XPATH, "//button[contains(text(), 'Оформить')]")
     
     # Конструктор
     CONSTRUCTOR_BLOCK = (By.CSS_SELECTOR, ".BurgerIngredients_ingredients__menuContainer__Xu3Mo")
@@ -19,6 +20,9 @@ class Locators:
     FLUORESCENT_BUN = (By.XPATH, ".//p[text()='Флюоресцентная булка R2-D3']")
     FLUORESCENT_BUN_COUNTER = (By.XPATH, ".//p[text()='Флюоресцентная булка R2-D3']/ancestor::*[contains(@class, 'BurgerIngredient_ingredient')]//p[contains(@class, 'counter_counter__num')]")
     BURGER_BASKET = (By.XPATH, ".//ul[@class='BurgerConstructor_basket__list__l9dp_']")
+    
+    # Счетчики ингредиентов
+    INGREDIENT_COUNTER = (By.XPATH, "//p[contains(@class, 'counter_counter__num')]")
     
     # Детали ингредиента
     INGREDIENT_DETAILS_TITLE = (By.XPATH, ".//h2[contains(text(), 'Детали ингредиента')]")
@@ -56,7 +60,3 @@ class Locators:
     RECOVERY_BUTTON = (By.XPATH, "//button[contains(text(), 'Восстановить')]")
     SAVE_BUTTON = (By.XPATH, ".//button[text()='Сохранить']")
     SHOW_HIDE_PASSWORD_BUTTON = (By.XPATH, ".//div[contains(@class, 'input__icon-action')]")
-
-    # Раздел "В работе" в ленте заказов
-    ORDERS_IN_PROGRESS_SECTION = (By.XPATH, "//p[text()='В работе:']/following-sibling::ul")
-    ORDER_IN_PROGRESS_ITEM = (By.TAG_NAME, "li")

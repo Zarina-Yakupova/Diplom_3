@@ -159,7 +159,8 @@ class TestMainFunctionality:
                 
                 try:
                     logger.info("Способ 3: Ищем по тексту 'Оформить заказ'")
-                    button = driver.find_element(By.XPATH, "//button[contains(text(), 'Оформить')]")
+                    # Используем локатор из Locators
+                    button = page.find_element(Locators.ORDER_BUTTON_BY_TEXT, timeout=5)
                     page.scroll_to_element(button)
                     button.click()
                     logger.info("Клик выполнен успешно через contains")
@@ -268,4 +269,14 @@ class TestMainFunctionality:
         
         page = ConstructorPage(driver)
         
-        page
+        page.click_order_feed()
+        feed_page = OrderFeedPage(driver)
+        assert feed_page.wait_for_order_feed(), "Лента заказов не загрузилась"
+        logger.info("Перешли в ленту заказов")
+        
+        page.click_element(Locators.LOGO_BUTTON)
+        
+        assert page.is_on_main_page(), "Не удалось вернуться на главную страницу по клику на логотип"
+        logger.info("Успешно вернулись на главную страницу по клику на логотип")
+        
+        logger.info("Тест успешно завершен")
