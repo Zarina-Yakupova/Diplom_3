@@ -48,7 +48,8 @@ class OrderFeedPage(BasePage):
             return current_value > old_value
         
         try:
-            WebDriverWait(self.driver, timeout).until(counter_increased)
+            self.wait_for_condition(counter_increased, timeout=timeout, 
+                                   message=f"Счетчик 'За всё время' не увеличился с {old_value}")
             new_value = self.get_total_orders_count()
             self.logger.info(f"Счетчик увеличился: {old_value} -> {new_value}")
             return True
@@ -67,7 +68,8 @@ class OrderFeedPage(BasePage):
             return current_value > old_value
         
         try:
-            WebDriverWait(self.driver, timeout).until(counter_increased)
+            self.wait_for_condition(counter_increased, timeout=timeout,
+                                   message=f"Счетчик 'За сегодня' не увеличился с {old_value}")
             new_value = self.get_today_orders_count()
             self.logger.info(f"Счетчик увеличился: {old_value} -> {new_value}")
             return True
@@ -107,7 +109,8 @@ class OrderFeedPage(BasePage):
                         return True
                 return False
             
-            WebDriverWait(self.driver, timeout).until(order_appeared)
+            self.wait_for_condition(order_appeared, timeout=timeout,
+                                   message=f"Заказ №{order_number} не появился в разделе 'В работе'")
             return True
             
         except TimeoutException:
@@ -133,7 +136,8 @@ class OrderFeedPage(BasePage):
                         return True
                 return False
             
-            WebDriverWait(self.driver, timeout).until(order_appeared)
+            self.wait_for_condition(order_appeared, timeout=timeout,
+                                   message=f"Заказ №{order_number} не появился в ленте заказов")
             return True
             
         except TimeoutException:

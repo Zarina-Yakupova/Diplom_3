@@ -6,7 +6,6 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.by import By
 from selenium.common.exceptions import TimeoutException
-import time
 
 class ConstructorPage(BasePage):
     
@@ -89,10 +88,16 @@ class ConstructorPage(BasePage):
                         Locators.BURGER_BASKET
                     )
                     if success:
-                        time.sleep(1)
-                        if self.get_ingredient_counter() > 0:
+                        try:
+                            self.wait_for_condition(
+                                lambda d: self.get_ingredient_counter() > 0,
+                                timeout=3,
+                                message="Счетчик не увеличился после DragEvent"
+                            )
                             self.logger.info("DragEvent сработал успешно")
                             return True
+                        except TimeoutException:
+                            self.logger.debug("DragEvent не увеличил счетчик")
                 except Exception as e:
                     self.logger.debug(f"DragEvent не сработал: {e}")
                 
@@ -102,10 +107,16 @@ class ConstructorPage(BasePage):
                     basket = self.find_element(Locators.BURGER_BASKET)
                     success = self.drag_and_drop_js(ingredient, basket)
                     if success:
-                        time.sleep(1)
-                        if self.get_ingredient_counter() > 0:
+                        try:
+                            self.wait_for_condition(
+                                lambda d: self.get_ingredient_counter() > 0,
+                                timeout=3,
+                                message="Счетчик не увеличился после старого JS"
+                            )
                             self.logger.info("Старый JS сработал успешно")
                             return True
+                        except TimeoutException:
+                            self.logger.debug("Старый JS не увеличил счетчик")
                 except Exception as e:
                     self.logger.debug(f"Старый JS не сработал: {e}")
                 
@@ -114,10 +125,16 @@ class ConstructorPage(BasePage):
                     ingredient = self.find_element(Locators.FLUORESCENT_BUN)
                     actions = ActionChains(self.driver)
                     actions.double_click(ingredient).perform()
-                    time.sleep(1)
-                    if self.get_ingredient_counter() > 0:
+                    try:
+                        self.wait_for_condition(
+                            lambda d: self.get_ingredient_counter() > 0,
+                            timeout=3,
+                            message="Счетчик не увеличился после двойного клика"
+                        )
                         self.logger.info("Двойной клик сработал успешно")
                         return True
+                    except TimeoutException:
+                        self.logger.debug("Двойной клик не увеличил счетчик")
                 except Exception as e:
                     self.logger.debug(f"Двойной клик не сработал: {e}")
                 
@@ -125,10 +142,16 @@ class ConstructorPage(BasePage):
                     self.logger.debug("Метод 4: Простой клик")
                     ingredient = self.find_element(Locators.FLUORESCENT_BUN)
                     ingredient.click()
-                    time.sleep(1)
-                    if self.get_ingredient_counter() > 0:
+                    try:
+                        self.wait_for_condition(
+                            lambda d: self.get_ingredient_counter() > 0,
+                            timeout=3,
+                            message="Счетчик не увеличился после простого клика"
+                        )
                         self.logger.info("Простой клик сработал успешно")
                         return True
+                    except TimeoutException:
+                        self.logger.debug("Простой клик не увеличил счетчик")
                 except Exception as e:
                     self.logger.debug(f"Простой клик не сработал: {e}")
                 
@@ -141,7 +164,17 @@ class ConstructorPage(BasePage):
                 basket = self.find_element(Locators.BURGER_BASKET)
                 actions = ActionChains(self.driver)
                 actions.drag_and_drop(ingredient, basket).perform()
-                return True
+                
+                try:
+                    self.wait_for_condition(
+                        lambda d: self.get_ingredient_counter() > 0,
+                        timeout=5,
+                        message="Счетчик не увеличился после drag and drop в Chrome"
+                    )
+                    return True
+                except TimeoutException:
+                    self.logger.error("Счетчик не увеличился после drag and drop в Chrome")
+                    return False
                 
         except Exception as e:
             self.logger.error(f"Ошибка при перетаскивании: {e}")
