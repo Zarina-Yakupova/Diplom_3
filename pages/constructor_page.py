@@ -25,6 +25,11 @@ class ConstructorPage(BasePage):
         self.click_element(Locators.ORDER_LIST_BUTTON)
         self.wait_for_element(Locators.ORDERS_LIST_BLOCK)
     
+    @allure.step("Кликнуть на логотип")
+    def click_logo(self):
+        self.logger.info("Клик на логотип")
+        self.click_element(Locators.LOGO_BUTTON)
+    
     @allure.step("Кликнуть на ингредиент 'Флюоресцентная булка'")
     def click_fluorescent_bun(self):
         self.logger.info("Клик на ингредиент Флюоресцентная булка")
@@ -223,6 +228,16 @@ class ConstructorPage(BasePage):
             self.logger.error(f"Ошибка при входе: {e}")
             return False
     
+    @allure.step("Попытаться оформить заказ без авторизации")
+    def try_to_order_without_login(self):
+        self.logger.info("Попытка оформить заказ без авторизации")
+        if self.is_element_visible(Locators.MAKE_ORDER_BUTTON, timeout=3):
+            self.logger.info("Кнопка оформления заказа найдена, кликаем")
+            self.click_js(Locators.MAKE_ORDER_BUTTON)
+            return True
+        self.logger.info("Кнопка оформления заказа не найдена")
+        return False
+    
     @allure.step("Создать заказ")
     def create_order(self):
         self.logger.info("Создание заказа")
@@ -299,11 +314,34 @@ class ConstructorPage(BasePage):
         self.logger.debug(f"На главной странице: {result}")
         return result
     
+    @allure.step("Проверить, что окно заказа не появилось")
+    def is_order_window_invisible(self, timeout=3):
+        result = self.is_element_invisible(Locators.ORDER_ID_IN_POPUP, timeout=timeout)
+        self.logger.debug(f"Окно заказа невидимо: {result}")
+        return result
+    
+    @allure.step("Проверить, что форма входа видима")
+    def is_login_form_visible(self, timeout=2):
+        result = self.is_element_visible(Locators.EMAIL_INPUT, timeout=timeout)
+        self.logger.debug(f"Форма входа видима: {result}")
+        return result
+    
     @allure.step("Проверить наличие кнопки оформления заказа")
     def is_order_button_visible(self):
         result = self.is_element_visible(Locators.MAKE_ORDER_BUTTON, timeout=5)
         self.logger.debug(f"Кнопка оформления заказа видима: {result}")
         return result
+    
+    @allure.step("Проверить видимость ингредиента")
+    def is_ingredient_visible(self):
+        result = self.is_element_visible(Locators.FLUORESCENT_BUN, timeout=5)
+        self.logger.debug(f"Ингредиент видим: {result}")
+        return result
+    
+    @allure.step("Дождаться загрузки страницы")
+    def wait_for_page_load(self):
+        self.logger.info("Ожидание загрузки страницы")
+        return self.wait_for_element(Locators.MAKE_ORDER_BUTTON)
     
     @allure.step("Проверить, что пользователь авторизован")
     def is_user_authenticated(self):

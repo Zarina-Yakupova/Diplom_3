@@ -2,7 +2,6 @@ import allure
 from pages.constructor_page import ConstructorPage
 from pages.order_feed_page import OrderFeedPage
 from test_data import TEST_EMAIL, TEST_PASSWORD
-from locators import Locators
 import logging
 from logger_config import setup_logger
 from selenium.common.exceptions import TimeoutException
@@ -53,9 +52,9 @@ class TestMainFunctionality:
         page = ConstructorPage(driver)
         page.login(TEST_EMAIL, TEST_PASSWORD)
         
-        page.wait_for_element(Locators.MAKE_ORDER_BUTTON)
+        page.wait_for_page_load()
         
-        assert page.is_element_visible(Locators.FLUORESCENT_BUN), "Ингредиент не виден на странице"
+        assert page.is_ingredient_visible(), "Ингредиент не виден на странице"
         
         old_count = page.get_ingredient_counter()
         logger.info(f"Старое значение счетчика: {old_count}")
@@ -77,7 +76,7 @@ class TestMainFunctionality:
         page = ConstructorPage(driver)
         page.login(TEST_EMAIL, TEST_PASSWORD)
         
-        assert page.is_element_visible(Locators.MAKE_ORDER_BUTTON), "Кнопка оформления заказа не видна"
+        assert page.is_order_button_visible(), "Кнопка оформления заказа не видна"
         logger.info("Пользователь авторизован, кнопка оформления заказа видна")
         
         logger.info("Начинаем создание заказа")
@@ -114,14 +113,11 @@ class TestMainFunctionality:
         current_url = page.get_current_url()
         logger.info(f"URL до клика: {current_url}")
         
-        if page.is_element_visible(Locators.MAKE_ORDER_BUTTON, timeout=3):
-            logger.info("Кликаем на кнопку оформления заказа")
-            page.click_js(Locators.MAKE_ORDER_BUTTON)
+        page.try_to_order_without_login()
         
-        is_order_visible = page.is_element_visible(Locators.ORDER_ID_IN_POPUP, timeout=3)
-        assert not is_order_visible, "❌ Окно заказа появилось! Заказ создан без авторизации."
+        assert page.is_order_window_invisible(timeout=3), "❌ Окно заказа появилось! Заказ создан без авторизации."
         
-        is_login_form = page.is_element_visible(Locators.EMAIL_INPUT, timeout=2)
+        is_login_form = page.is_login_form_visible(timeout=2)
         new_url = page.get_current_url()
         url_changed = (new_url != current_url)
         
@@ -144,8 +140,7 @@ class TestMainFunctionality:
         
         page.press_esc()
         
-        assert page.wait_for_element_to_disappear(Locators.INGREDIENT_DETAILS_TITLE, timeout=5), \
-            "Окно с деталями не закрылось"
+        assert page.is_ingredient_details_closed(), "Окно с деталями не закрылось"
         logger.info("Окно с деталями успешно закрыто")
         
         logger.info("Тест успешно завершен")
@@ -160,7 +155,7 @@ class TestMainFunctionality:
         assert page.is_ingredient_details_visible(), "Окно с деталями не открылось"
         logger.info("Окно с деталями открыто")
         
-        assert page.is_element_visible(Locators.FLUORESCENT_BUN), "Название ингредиента не отображается"
+        assert page.is_ingredient_visible(), "Название ингредиента не отображается"
         
         page.close_ingredient_details()
         logger.info("Тест успешно завершен")
@@ -176,7 +171,7 @@ class TestMainFunctionality:
         assert feed_page.wait_for_order_feed(), "Лента заказов не загрузилась"
         logger.info("Перешли в ленту заказов")
         
-        page.click_element(Locators.LOGO_BUTTON)
+        page.click_logo()
         
         assert page.is_on_main_page(), "Не удалось вернуться на главную страницу по клику на логотип"
         logger.info("Успешно вернулись на главную страницу по клику на логотип")
