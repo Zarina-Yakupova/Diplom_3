@@ -117,14 +117,13 @@ class TestMainFunctionality:
         
         assert page.is_order_window_invisible(timeout=3), "❌ Окно заказа появилось! Заказ создан без авторизации."
         
-        is_login_form = page.is_login_form_visible(timeout=2)
         new_url = page.get_current_url()
-        url_changed = (new_url != current_url)
+        logger.info(f"URL после клика: {new_url}")
         
-        if url_changed:
-            logger.info(f"URL изменился на: {new_url}")
-        if is_login_form:
-            logger.info("Появилась форма авторизации")
+        is_login_form = page.is_login_form_visible(timeout=2)
+        
+        logger.info(f"Форма авторизации видима: {is_login_form}")
+        logger.info(f"URL изменился: {new_url != current_url}")
         
         logger.info("✅ Тест пройден: без авторизации заказ не создается")
     
